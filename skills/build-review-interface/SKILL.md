@@ -19,4 +19,4 @@ For a layout example, see the [Tau trace reader](https://github.com/ai-evals-cou
 
 ## Check the result
 
-Open representative records in a browser. Check that the evidence stays readable on a narrow screen. Navigate to another record, save feedback, and reload to verify it persisted. Check any filters and evidence links you added.
+Open representative records in a browser using a separate test workspace. Check that the evidence stays readable on a narrow screen. Navigate to another record, save feedback, and reload to verify it persisted. Check any filters and evidence links you added.
