@@ -112,11 +112,7 @@ Execute all queries through the full LLM pipeline. Capture complete traces: inpu
 
 ## Sampling Real User Data
 
-When you have real queries available, don't sample randomly. Use stratified sampling:
-
-1. **Identify high-variance dimensions** — read through queries and find ways they differ (length, topic, complexity, presence of constraints).
-2. **Assign labels** — for small sets, with the user; for large sets, use K-means clustering on query embeddings.
-3. **Sample from each group** — ensures coverage across query types, not just the most common ones.
+When you have real queries, sample from groups that differ in ways the eval should cover. Use available fields or label a manageable sample by hand. For example, draw queries from multiple topics and include both short and long requests.
 
 When both real and synthetic data are available, use synthetic data to fill gaps in underrepresented query types.
 

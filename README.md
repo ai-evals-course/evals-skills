@@ -11,7 +11,7 @@ There are many [easily avoidable footguns](https://hamel.dev/blog/posts/revenge/
 **evals-start** is the entry point. It looks at your situation and routes you to the right skill. Most of the time it will send you to one of these two:
 
 - **[eval-audit](skills/eval-audit/SKILL.md)**, if you already have an eval pipeline. It inspects your setup and recommends next steps.
-- **[error-discovery](skills/error-discovery/SKILL.md)**, if you have traces but haven't analyzed them yet. It builds an annotation interface and helps you sample traces. Watch [Shreya's walkthrough](https://youtu.be/tqUDjc1HzO4).
+- **[error-discovery](skills/error-discovery/SKILL.md)**, if you have traces but haven't analyzed them yet. It builds an annotation interface and helps you sample traces.
 
 ## Installation
 
@@ -50,27 +50,14 @@ npx skills update
 
 ## The error-discovery skill
 
-The `error-discovery` skill in the plugin is the most important. Error discovery involves qualitative and quantitative analysis of your traces to find failure modes. You should only write evals after doing this step.
+Use [error-discovery](skills/error-discovery/SKILL.md) to review traces before
+writing evals. Read a varied sample and write notes about what went wrong. Ask
+for suggestions when you want to find more examples of a problem. Review them in
+a batch, then group confirmed notes into categories you can trace back to the
+evidence.
 
-This skill makes an AI agent run error analysis on a dataset. Point it at a
-JSONL/CSV/JSON file of LLM outputs or traces, and it:
-
-1. Reads the dataset and figures out the content type (articles, agent traces,
-   code, structured output, etc.).
-2. Designs visual encoding based on what varies in the data. Uses Gestalt
-   principles (color for categories, spacing for hierarchy, opacity for
-   importance).
-3. Builds a single-file HTML review app served by a Python stdlib server. No
-   dependencies.
-4. Clusters the data and picks a diverse initial sample (cluster reps + random
-   picks).
-5. Runs an interactive loop: monitors annotations, categorizes failure modes,
-   proposes new samples to increase coverage.
-
-![Error Discovery Skill Workflow](workflow.png)
-
-You read and leave free-text notes. The agent sorts them into failure modes,
-tracks coverage, and picks new samples to fill gaps.
+The [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis)
+shows the layout and workflow for text and voice traces.
 
 Once installed, point the agent at a dataset:
 
@@ -80,7 +67,7 @@ Can you help me do error analysis on traces.jsonl?
 
 ## Write your own skills
 
-These skills address common eval mistakes. Start here, then write skills for your own data and domain. Matt Pocock's [writing-for-agents skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents) explains how to write instructions for agents.
+These skills address common eval mistakes. Start here, then write skills for your own data and domain. Matt Pocock's [writing-for-agents skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md) explains how to write instructions for agents.
 
 ## Beyond these skills
 

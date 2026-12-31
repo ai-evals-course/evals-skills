@@ -132,7 +132,6 @@ See: [LLM Evals FAQ](https://hamel.dev/blog/posts/evals-faq/)
 For error analysis, ~100 traces is the rough target for saturation. For judge validation, ~50 Pass and ~50 Fail examples are needed for reliable TPR/TNR. If labeled data is sparse, collect more by sampling traces more effectively:
 
 - **Random:** Always include a random sample alongside other strategies to discover unknown issues.
-- **Clustering:** Group traces by semantic similarity and review representatives from each cluster.
 - **Data analysis:** Analyze statistics on latency, turns, tool calls, and tokens for outliers.
 - **Classification:** Use existing evals, a predictive model, or an LLM to surface problematic traces. Use with caution.
 - **Feedback:** Use explicit customer feedback (complaints, thumbs-down signals) to filter traces.
