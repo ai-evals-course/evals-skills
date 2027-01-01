@@ -51,10 +51,7 @@ npx skills update
 ## The error-discovery skill
 
 Use [error-discovery](skills/error-discovery/SKILL.md) to review traces before
-writing evals. Read a varied sample and write notes about what went wrong. Ask
-for suggestions when you want to find more examples of a problem. Review them in
-a batch, then group confirmed notes into categories you can trace back to the
-evidence.
+writing evals.
 
 The [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis)
 shows the layout and workflow for text and voice traces.
