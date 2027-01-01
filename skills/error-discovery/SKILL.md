@@ -100,6 +100,8 @@ Make **Suggest notes** and **Categorize with AI** available on demand. Read [Sug
 2. **Review all.** Show pending suggestions beside their source records and in a separate queue. Label them clearly. Let reviewers edit, accept, or dismiss a suggestion and follow its link to the evidence. Let them group suggestions by shared problem, with AI help on request. Show which notes a group action will accept. Preserve the origin of accepted notes, even after edits. Keep each record's review status unchanged.
 3. **Analysis.** Show a treemap beside a flat list of failure categories. Link each tile to its notes and each note to its evidence. Let reviewers rename and merge categories or move notes. Size each tile by the number of distinct records in the category. Show note counts separately and label the scope. A record can appear in more than one category. If the reviewer asks for nested categories, let them drill into a parent. Count distinct records at each level.
 
+Add keyboard shortcuts to move between records and save notes. In **Review all**, add shortcuts to accept or dismiss suggestions. Show shortcut hints near their controls and keep global shortcuts from interrupting typing.
+
 Derive filters from the user's data. Tau's transfer and frustration flags and voice/text selector are dataset examples. Use a range control when a numeric measure helps reviewers find useful examples. Turn count is one option for conversations. Show the filtered count separately from overall review progress.
 
 ### Content view design
