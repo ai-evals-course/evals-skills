@@ -59,6 +59,10 @@ evidence.
 The [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis)
 shows the layout and workflow for text and voice traces.
 
+![Error discovery workflow](workflow.png)
+
+Follow the [skill instructions](skills/error-discovery/SKILL.md) for sampling and review.
+
 Once installed, point the agent at a dataset:
 
 ```
