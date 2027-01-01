@@ -92,7 +92,12 @@ Study the [Tau teaching app](https://github.com/ai-evals-course/tau-error-analys
 
 For voice traces, read [Voice review](references/voice-review.md).
 
-Make **Suggest notes** and **Categorize with AI** available on demand. Read [Suggest and review notes](review-loop.md#suggest-and-review-notes) and [Categorize notes](review-loop.md#categorize-notes) before building the controls or setting up the chat fallback.
+### On-demand AI actions
+
+- **Suggest notes.** Look for clear matches to problems in reviewer-written notes. Start with unreviewed records in a named scope. Link each suggestion to evidence and return no suggestions when you find no clear matches.
+- **Categorize with AI.** Propose failure categories (axial codes) and apply them to notes the reviewer wrote or accepted. Match each note to an existing category when it fits, or suggest a new one. Preserve manual assignments when categorizing again.
+
+If the app has no model integration, store the review state where the coding agent can read and write it. Run the AI actions when the reviewer asks in chat. Save the results back to the app and tell the reviewer when to refresh.
 
 ### App structure
 
@@ -144,6 +149,11 @@ Check a new interface in a separate test workspace with its own saved state. Ope
 
 ## Phase 5: Run the interactive review loop
 
-Once the app is running and the human starts reviewing, follow [review-loop.md](review-loop.md) to alternate broad review with focused searches and to categorize notes on request.
+Have the reviewer write open notes about specific problems before proposing categories or suggesting more notes. Alternate between these two modes.
+
+- **Breadth.** Pick diverse samples and include fresh random records to find different failure modes.
+- **Depth.** Examine examples of a failure mode to refine what belongs in its category. As the reviewer's criteria change, suggest revisiting earlier records. Search reviewed records when the reviewer asks.
+
+Report how many records the reviewer checked and which slices they covered. Give confirmed counts and examples by category, and show pending suggestions separately. When new records mostly repeat known problems, suggest stopping or narrowing focus. Point to evidence for failures worth fixing or turning into evals.
 
 If the session ends before a human can review, test the app and give the user the command to launch it later. Stop any temporary server you started for the test.
