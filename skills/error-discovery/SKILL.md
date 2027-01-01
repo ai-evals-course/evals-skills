@@ -11,9 +11,16 @@ Read a few different records. A record can be a single output or a full trace. I
 
 ## 2. Build or adapt the review interface
 
-Put a browsable record list beside the evidence and a persistent notes panel. Keep next and previous controls in reach. Render the evidence in its natural form, such as a formatted document or table. Label speakers in conversations and group tool calls with their results. Keep raw details expandable and render imported content safely.
+Put the evidence between a browsable record list and a notes panel when there is room.
 
-When available, use the [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis) as a design reference. See its [trace reader](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/index.html), [bulk review queue](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/queue.html), and [category view](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/codes.html).
+### Design the review view
+
+- Give the evidence the most space and contrast. Use smaller type for secondary details. Keep notes and navigation in reach while the reviewer scrolls.
+- Render evidence in its natural form, such as a formatted document or table. Use consistent labels and restrained color for speakers or event types. Group related events through spacing or a shared container, such as a tool call and its result.
+- Collapse repeated setup and verbose payloads. Keep an outcome or error visible when it helps explain what happened. Make raw details expandable and render imported content safely.
+- Give pending suggestions a clear label wherever they appear.
+
+Study the [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis) when available. Open a record in the running app or inspect the [trace reader](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/index.html) and [its styles](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/style.css). Look at how type and color draw attention. Check what stays in reach on a long trace. Try moving between records and saving a note with test data, or read the [review code](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/app.js). Look at how the [bulk review queue](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/queue.html) presents actions and how the [category view](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/codes.html) leads back to evidence. Adapt the styling to the user's data and any existing design.
 
 Ignore benchmark grades and instructor material. Exclude them from the interface, sampling, and analysis. Derive filters from the user's data. Tau's transfer and frustration flags and voice/text selector are dataset examples. Use a range control when a numeric measure helps reviewers find useful examples. Turn count is one option for conversations. Show the filtered count separately from overall review progress.
 
@@ -37,4 +44,4 @@ Summarize what was reviewed and which failures are worth investigating. Include 
 
 ## Check the interface
 
-Check a new interface in a separate test workspace with its own saved state. Open a record, save a note, and reload. Accept a test batch and verify that review progress stays the same. Put two notes from one record in a category. Check that the tile counts one record and that both notes link back to their evidence.
+Check a new interface in a separate test workspace with its own saved state. Open a long or busy record and check that the evidence is easy to find, including in a narrow window. Save a note and check that it survives reload. Accept a test batch and verify that review progress stays the same. Put two notes from one record in a category. Check that the tile counts one record and that both notes link back to their evidence.
