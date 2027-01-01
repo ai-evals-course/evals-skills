@@ -22,8 +22,16 @@ Format all data in the most human-readable representation for the domain. Emails
 - **Show the full trace.** Include all intermediate steps (tool calls, retrieved context, reasoning), not just the final output. Collapse them by default but keep them accessible.
 - **Sanitize rendered content.** Strip raw HTML from LLM outputs before rendering. Disable images in rendered markdown if they could be tracking pixels.
 
-When available, study the [Tau trace reader](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/index.html) and [its styles](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/style.css), or open a trace in the running app. Adapt the design to the reviewer's data and task. Ignore Tau's benchmark grades and instructor material.
+## Design checklist
 
-## Check the result
+Check representative records in a browser using a separate test workspace.
 
-Open representative records in a browser using a separate test workspace. Check that the evidence stays readable on a narrow screen. Navigate to another record, save feedback, and reload to verify it persisted. Check any filters and evidence links you added.
+- [ ] The layout, controls, and terminology stay consistent across records.
+- [ ] Record navigation works with buttons and keyboard shortcuts. Shortcuts work for other primary actions.
+- [ ] Pass and Fail look distinct when the task uses those labels.
+- [ ] Reviewers can expand collapsed sections to read the full trace.
+- [ ] Evidence renders in its natural format and stays readable in a narrow window.
+- [ ] Notes and labels attach to the record by default. Feedback saves automatically and survives reload.
+- [ ] Filters and links to evidence work when present.
+
+For more design guidance, study the [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis). Open it locally or inspect the [trace reader](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/index.html) and [its styles](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/style.css). Adapt the design to the reviewer's data and task. Ignore Tau's benchmark grades and instructor material.
