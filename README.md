@@ -11,7 +11,7 @@ There are many [easily avoidable footguns](https://hamel.dev/blog/posts/revenge/
 **evals-start** is the entry point. It looks at your situation and routes you to the right skill. Most of the time it will send you to one of these two:
 
 - **[eval-audit](skills/eval-audit/SKILL.md)**, if you already have an eval pipeline. It inspects your setup and recommends next steps.
-- **[error-discovery](skills/error-discovery/SKILL.md)**, if you have traces but haven't analyzed them yet. It builds an annotation interface and helps you sample traces.
+- **[error-discovery](skills/error-discovery/SKILL.md)**, if you have traces but haven't analyzed them yet. It builds an annotation interface and helps you sample traces. Watch [Shreya's walkthrough](https://youtu.be/tqUDjc1HzO4).
 
 ## Installation
 
