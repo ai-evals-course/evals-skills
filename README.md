@@ -50,27 +50,15 @@ npx skills update
 
 ## The error-discovery skill
 
-The `error-discovery` skill in the plugin is the most important. Error discovery involves qualitative and quantitative analysis of your traces to find failure modes. You should only write evals after doing this step.
+Use [error-discovery](skills/error-discovery/SKILL.md) to review traces before
+writing evals.
 
-This skill makes an AI agent run error analysis on a dataset. Point it at a
-JSONL/CSV/JSON file of LLM outputs or traces, and it:
+The [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis)
+shows the layout and workflow for text and voice traces.
 
-1. Reads the dataset and figures out the content type (articles, agent traces,
-   code, structured output, etc.).
-2. Designs visual encoding based on what varies in the data. Uses Gestalt
-   principles (color for categories, spacing for hierarchy, opacity for
-   importance).
-3. Builds a single-file HTML review app served by a Python stdlib server. No
-   dependencies.
-4. Clusters the data and picks a diverse initial sample (cluster reps + random
-   picks).
-5. Runs an interactive loop: monitors annotations, categorizes failure modes,
-   proposes new samples to increase coverage.
+![Error discovery workflow](workflow.png)
 
-![Error Discovery Skill Workflow](workflow.png)
-
-You read and leave free-text notes. The agent sorts them into failure modes,
-tracks coverage, and picks new samples to fill gaps.
+Follow the [skill instructions](skills/error-discovery/SKILL.md) for sampling and review.
 
 Once installed, point the agent at a dataset:
 
@@ -80,7 +68,7 @@ Can you help me do error analysis on traces.jsonl?
 
 ## Write your own skills
 
-These skills address common eval mistakes. Start here, then write skills for your own data and domain. Matt Pocock's [writing-for-agents skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents) explains how to write instructions for agents.
+These skills address common eval mistakes. Start here, then write skills for your own data and domain. Matt Pocock's [writing-for-agents skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md) explains how to write instructions for agents.
 
 ## Beyond these skills
 

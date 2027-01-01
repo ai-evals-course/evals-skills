@@ -1,35 +1,23 @@
 ---
 name: error-discovery
-description: Run error analysis on a dataset. Build a review UI, select diverse samples, monitor annotations, and organize failure modes.
+description: Discover recurring failures in AI traces or outputs by sampling records, reviewing evidence, and grouping open notes into failure categories.
 ---
 
-# Error Discovery Skill
-
-You are running an interactive error analysis session. The user has a dataset (JSONL, CSV, JSON, etc.) of LLM outputs or traces and wants to discover failure modes by reviewing samples.
-
-This skill is meant for interactive sessions only.
-
-This skill has two parts:
-- This file covers phases 1 through 4. You read the data, design the UI, build it, and select samples.
-- [review-loop.md](review-loop.md) covers phase 5. You run the interactive review session.
-
-Read this file first to build everything. Once the app is running and the human starts reviewing, follow [review-loop.md](review-loop.md).
-
-## Progress updates
-
-Each phase takes time, especially building the interface. Tell the user what you are doing at each step. Before starting a phase, say what you are about to do and why. When a step finishes, say what you did and what comes next. For example: "Reading 10 sample records to understand the data shape", "Building the HTML app with three views: article, map, and progress", "Clustering on 5 features to select diverse samples." Do not go silent for long stretches.
+# Error discovery
 
 ## Phase 1: Understand the domain and data
 
-Before building anything, study the dataset thoroughly.
+Before building anything, study the dataset thoroughly. A record can be a single output or a full trace.
+
+Ignore benchmark grades and instructor material. Exclude them from the interface, sampling, and analysis.
 
 ### 1a: Read and inventory the data
 
-Load the file. Examine 5 to 10 records across the distribution. For each record, identify:
+Load the file. Examine 5 to 10 records across the distribution, or the full dataset if it is smaller. For each record, identify:
 - All fields, their types, and what they represent
 - Which fields are the primary content the human needs to judge
-- Which fields are metadata (context for understanding, but not the thing being judged)
-- Which fields vary across records and which are constant
+- Metadata that helps the reviewer understand what happened
+- Fields that vary across records and fields that stay constant
 
 ### 1b: Identify the content structure
 
@@ -55,7 +43,7 @@ Think about what differs between data points and within each data point. You wil
 Between data points (vary across records):
 - Metadata, e.g., topic, model, difficulty, source, label, task type
 - Structural, e.g., length, number of turns, number of tool calls
-- Outcome, e.g., success/failure, score
+- Outcome, e.g., a recorded success or failure
 
 Within each data point (vary across parts of one record):
 - Author/role of each segment (human vs agent vs system vs tool)
@@ -64,37 +52,25 @@ Within each data point (vary across parts of one record):
 
 ### 1d: Think about what "bad" means
 
-Think of a few plausible failure categories in this domain. Expect the human to discover most of them during review.
+Name what the reviewer needs to judge and what evidence can support that judgment. Let failure categories emerge from the notes.
 
 ## Phase 2: Design the visual encoding
 
-Before writing any code, design how every dimension of variation maps to a visual property. Use Gestalt principles and information visualization fundamentals.
+Before writing any code, choose visual cues for the differences the reviewer needs to see. Use Gestalt principles and information visualization fundamentals.
 
 ### Core Gestalt principles to apply
 
-- Similarity (color, shape). Viewers perceive things that share a visual property as related. Use this for categorical dimensions. Give different message roles different colors, and different labels different badge colors.
+- Similarity (color, shape). Viewers perceive things that share a visual property as related. Use clear role labels and restrained color where those cues help the reviewer scan.
 - Proximity (spacing). Viewers perceive things that are close together as grouped. Use this for logical units. Place turns in a conversation step close together, and separate steps by more space.
 - Common region (containers, backgrounds). Viewers perceive things inside a shared boundary as grouped. Use this for multi-part content, e.g., a tool call and its result share a container.
-- Figure/ground (opacity, contrast). Important content should be high-contrast (figure). Less important content should recede (ground). Use this for emphasis. Show boilerplate at low opacity.
+- Figure/ground (opacity, contrast). Give the important evidence the most contrast and use lower contrast for repeated boilerplate.
 
 ### Visual encoding rules
-
-Map each dimension of variation to exactly one visual channel. Do not use the same channel for two different things.
-
-Color hue. Use for the categorical dimension with the most important distinction.
-- For multi-turn traces, use color for message role. Each role (human, assistant, system, tool, thinking) gets its own distinct hue at full saturation. Pick 3 to 5 easily distinguishable hues.
-- For single-content, use color for label or source category.
-- Do not use color hue for quantitative data.
 
 Opacity / saturation. Use to show whether the human needs to read this content carefully.
 - Reduce opacity only for content the human genuinely does not need to read, e.g., repeated boilerplate that is identical across records, verbose tool schemas, auto-generated headers. Ask yourself: "if I removed this, would the human miss anything?"
 - Do not mute content by role. System messages, tool results, and thinking blocks can all contain the actual bug. Mute only specific content that is redundant or mechanical, regardless of which role produced it.
 - Normal content gets full opacity.
-
-Spacing. Use for hierarchical structure.
-- Tight spacing (4 to 8px) between items within a logical group, e.g., consecutive messages in one "step" of an agent trace.
-- Medium spacing (16 to 24px) between logical groups, e.g., between steps.
-- Large spacing (32 to 48px) between major sections.
 
 Typography. Use for content type.
 - Natural language prose: proportional font, normal size.
@@ -106,98 +82,78 @@ Border / container. Use for grouping related parts.
 - Put a tool call and its tool result in a shared container with a subtle border.
 - Separate an input/output pair with a clear divider, or place them side by side.
 
-Structural outlier flags. Show in the header only, not inline.
-- Pre-compute dataset-level averages for key structural features (length, heading count, paragraph count, etc.).
-- For each record, flag dimensions where it is a clear statistical outlier (e.g., top/bottom 10%).
-- Show these as small, compact badges in the header, e.g., "6 headings (more than 89%)" or "shorter than 95%."
-- Keep it minimal. Most records should have zero or one flag. Do not annotate inline content.
+Show a compact flag in the header when an outlier is useful for review.
 
 ## Phase 3: Build the review interface
 
-### Architecture
+Reuse the user's review app when available. If you build one, start with a simple browser app that saves notes and review state as the reviewer works. Check that records keep stable links.
 
-- Python HTTP server (stdlib `http.server`, no dependencies):
-  - `GET /` serves the HTML app
-  - `GET /api/samples` returns the current sample set
-  - `POST /api/samples` lets the agent push new samples
-  - `GET /api/annotations` returns the current annotations
-  - `POST /api/annotations` lets the app save annotations on every change
-  - `GET /api/graph` returns the 2D projection of all records for the cluster map
-  - `GET /api/patterns` returns the agent's current failure mode taxonomy
-  - `POST /api/patterns` lets the agent push the updated taxonomy
-  - `GET /api/suggestions` returns agent-suggested annotations
-  - `POST /api/suggestions` lets the agent push suggestions
-- On-disk files in an `error_discovery_data/` directory:
-  - `samples.json`, `annotations.json`, `graph.json`, `patterns.json`, `suggestions.json`
-- The HTML app auto-saves to the server on every annotation. It polls for new samples and suggestions.
+Study the [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis) when available. Open a record in the running app or inspect the [trace reader](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/index.html) and [its styles](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/style.css). Look at how type and color draw attention. Check what stays in reach on a long trace. Try moving between records and saving a note with test data, or read the [review code](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/app.js). Look at how the [bulk review queue](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/queue.html) presents actions and how the [category view](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/codes.html) leads back to evidence. Adapt the styling to the user's data and any existing design.
 
-### HTML app structure
+For voice traces, read [Voice review](references/voice-review.md).
 
-Three views, toggled from the top bar:
+### On-demand AI actions
 
-1. Article/content view. The main review interface where the human reads and annotates.
-2. Map view. A 2D scatter plot (PCA or UMAP projection) of all records. It shows clusters, which items are in the sample, and which have been annotated. The reviewer can click a sample node to go to its content view.
-3. Progress view. Two sections:
-   - Failure modes: a treemap of modes the agent has categorized so far. Each block is a failure mode, sized by annotation count. Inside each block, list the notes. The reviewer can click a note to go to that annotation in the content view.
-   - Agent suggestions to review: a list of pending suggestions with checkboxes. Each row shows the failure mode, quoted text, and source record. The reviewer can click the text to go to that spot in the article. At the top, a "Select all" checkbox and "Accept selected" / "Dismiss selected" buttons. This lets the reviewer select all, uncheck the few they disagree with, and accept the rest in one click.
+- **Suggest notes.** Look for clear matches to problems in reviewer-written notes. Start with unreviewed records in a named scope. Link each suggestion to evidence and return no suggestions when you find no clear matches.
+- **Categorize with AI.** Propose failure categories (axial codes) and apply them to notes the reviewer wrote or accepted. Match each note to an existing category when it fits, or suggest a new one. Preserve manual assignments when categorizing again.
 
-Content view design. Apply the visual encoding from Phase 2:
+If the app has no model integration, store the review state where the coding agent can read and write it. Run the AI actions when the reviewer asks in chat. Save the results back to the app and tell the reviewer when to refresh.
 
-- Header: title + label + topic. Keep it minimal. Add structural outlier flags (from Phase 2) only when the record is a genuine outlier.
-- Body: render the primary content using the appropriate treatment per content type.
+### App structure
 
-  For multi-turn traces (agent logs, conversations, chat):
-  - Each message/turn is a block. Left-align all blocks but use a colored left-border or background tint per role.
-  - Role label (small, bold) at the top of each block, e.g., "System", "User", "Assistant", "Tool Call", "Tool Result", "Thinking".
-  - Assign a distinct hue to each role. Be consistent across all records. All roles at full opacity by default.
-  - Render thinking/reasoning blocks in a visually distinct way (e.g., lighter background, italic, or slightly indented) to show that they are internal monologue, while keeping full readability.
-  - Show tool call function names prominently. Put parameters in collapsible formatted JSON.
-  - Make tool results collapsible by default if they are long, with a summary line visible.
-  - Only reduce opacity for content that is literally identical across records, e.g., the same system prompt repeated verbatim in every trace. If system messages vary, keep them fully visible.
-  - Group related turns: a thinking block + the tool call it produces + the tool result, visually grouped with tight spacing and a shared container.
+1. **Read traces.** Give evidence the most space. Put it between a browsable record list and a notes panel when there is room. Keep the notes and record navigation in reach while the reviewer scrolls. Let reviewers mark a record reviewed with or without a note and reopen it later. A note can link to a quote, event, or timestamp.
+2. **Review all.** Show pending suggestions beside their source records and in a separate queue. Label them clearly. Let reviewers edit, accept, or dismiss a suggestion and follow its link to the evidence. Let them group suggestions by shared problem, with AI help on request. Show which notes a group action will accept. Preserve the origin of accepted notes, even after edits. Keep each record's review status unchanged.
+3. **Analysis.** Show a treemap beside a flat list of failure categories. Link each tile to its notes and each note to its evidence. Let reviewers rename and merge categories or move notes. Size each tile by the number of distinct records in the category. Show note counts separately and label the scope. A record can appear in more than one category. If the reviewer asks for nested categories, let them drill into a parent. Count distinct records at each level.
 
-  For single text content (articles, summaries, etc.):
-  - Render markdown as formatted HTML (use marked.js or similar).
-  - Render plain text with paragraph breaks.
+Add keyboard shortcuts to move between records and save notes. In **Review all**, add shortcuts to accept or dismiss suggestions. Show shortcut hints near their controls and keep global shortcuts from interrupting typing.
 
-  For code / diffs:
-  - Use syntax highlighting (highlight.js or Prism via CDN).
-  - Show additions with green background and deletions with red background.
-  - Show line numbers.
+Derive filters from the user's data. Tau's transfer and frustration flags and voice/text selector are dataset examples. Use a range control when a numeric measure helps reviewers find useful examples. Turn count is one option for conversations. Show the filtered count separately from overall review progress.
 
-  For input/output pairs:
-  - Stack them with a clear divider, or place them side by side if both are short.
-  - Label each section.
+### Content view design
 
-- Inline annotation: the reviewer selects text, a floating popover appears with a text input, they press Enter to save, and the span is highlighted. When the popover appears and the input is focused, the browser clears the native text selection. To prevent this, wrap the selected range in a temporary highlight span (e.g., class "pending-highlight" with a visible background) BEFORE focusing the input. Remove the temporary highlight when the annotation is saved, cancelled, or the popover is dismissed by clicking outside. This way the reviewer always sees what text they are annotating.
-- Margin notes: annotations and suggestions must appear as side notes in a right margin column, aligned vertically with their corresponding highlighted text. Use a two-column layout: the article body on the left (flex: 1, max-width ~720px) and a margin-notes column on the right (width ~240px). Each margin note is position: absolute inside the margin column, with its top offset calculated from the highlight element's position relative to the margin container (use getBoundingClientRect on both the highlight and the margin container, take the difference — do NOT add scrollTop, as that double-counts the scroll offset). Stack notes with a minimum gap so they do not overlap. Include hover linking: hovering a margin note outlines its highlight, and hovering a highlight outlines its margin note. Each margin note shows the quoted text, the reviewer's note, and edit/delete buttons (visible on hover). Do NOT use hover tooltips as the primary way to show annotation content — margin notes replace tooltips.
-- Agent suggestions: visually distinct from human annotations in both the inline highlight (dashed border, muted tint) and the margin note (different left-border color, an "agent suggestion" tag). The margin note shows accept/dismiss buttons (always visible, not hover-gated). The reviewer can accept (which promotes it to an annotation) or dismiss.
-- No quality labels, no dropdowns, no structured forms. Free-text notes only.
-- Auto-save to server on every change. Keep a localStorage backup.
-- Poll for new samples and suggestions periodically. Show a banner or toast when new ones arrive.
+Apply the visual encoding from Phase 2. Use a short header with a title and useful context. Render the primary content using the appropriate treatment per content type. Keep raw details expandable and render imported content safely.
 
-Map view:
-- 2D scatter of all records from PCA/UMAP projection.
-- Color by cluster (match hull colors), not by label.
-- Use shape to distinguish categories, e.g., circles for AI and squares for human.
-- Show sample items as larger nodes with a dark border.
-- Show annotated items in a distinct color, e.g., orange.
-- Draw cluster hulls or convex boundaries as subtle background shapes.
-- On hover, show a tooltip with title, metadata, and annotation count.
-- On click (sample nodes only), go to the content view for that item.
+For multi-turn traces (agent logs, conversations, chat):
 
-## Phase 4: Cluster and select initial samples
+- Give each turn a labeled block. Use a subtle border or background tint when it helps distinguish roles.
+- Render thinking/reasoning blocks, when provided, in a visually distinct way while keeping full readability.
+- Show tool call function names prominently. Put parameters in collapsible formatted JSON.
+- Make tool results collapsible by default if they are long, with a summary line visible. Keep an outcome or error visible when it helps explain what happened.
+- Group related turns with tight spacing and a shared container.
 
-1. Extract features appropriate to the content type (see Phase 1c for the dimensions).
-2. Cluster using KMeans or similar on normalized features. Target 6 to 10 clusters.
-3. Build the initial sample (15 to 25 items for datasets over 50):
-   - Cluster representatives (about 60 to 70%): 1 to 2 items closest to each centroid, mixing categories/labels.
-   - Random samples (about 30 to 40%): from the full dataset regardless of cluster. The clustering may not capture every important dimension, so random picks help cover what it misses.
-   - Remove duplicates.
-4. Prioritize diversity. The goal is discovering failure modes, not estimating how common they are.
+For single text content (articles, summaries, etc.):
+
+- Render Markdown as formatted HTML.
+- Render plain text with paragraph breaks.
+
+For code / diffs:
+
+- Use syntax highlighting.
+- Make additions and deletions easy to tell apart.
+- Show line numbers.
+
+For input/output pairs:
+
+- Stack them with a clear divider, or place them side by side if both are short.
+- Label each section.
+
+### Check the interface
+
+Check a new interface in a separate test workspace with its own saved state. Open a long or busy record and check that the evidence is easy to find, including in a narrow window. Save a note and check that it survives reload. Accept a test batch and verify that review progress stays the same. Put two notes from one record in a category. Check that the tile counts one record and that both notes link back to their evidence.
+
+## Phase 4: Select initial samples
+
+1. Use the dimensions from Phase 1 to find slices worth reviewing.
+2. Start with a small random sample and add examples from those slices without duplicates.
+3. Prioritize diversity. The goal is discovering failure modes, not estimating how common they are.
 
 ## Phase 5: Run the interactive review loop
 
-Once the app is running and the human starts reviewing, follow [review-loop.md](review-loop.md) for the ongoing interactive session, including how to monitor annotations as they arrive.
+Have the reviewer write open notes about specific problems before proposing categories or suggesting more notes. Alternate between these two modes.
 
-If the session ends before a human can review (a non-interactive run, for example `codex exec` or `claude -p`), build and smoke-test the app, then stop the server and give the command to launch it later; never claim the review loop ran or that anything is still running.
+- **Breadth.** Pick diverse samples and include fresh random records to find different failure modes.
+- **Depth.** Examine examples of a failure mode to refine what belongs in its category. As the reviewer's criteria change, suggest revisiting earlier records. Search reviewed records when the reviewer asks.
+
+Report how many records the reviewer checked and which slices they covered. Give confirmed counts and examples by category, and show pending suggestions separately. When new records mostly repeat known problems, suggest stopping or narrowing focus. Point to evidence for failures worth fixing or turning into evals.
+
+If the session ends before a human can review, test the app and give the user the command to launch it later. Stop any temporary server you started for the test.

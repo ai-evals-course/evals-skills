@@ -1,16 +1,13 @@
 ---
 name: build-review-interface
-description: >
-  Build a custom browser-based annotation interface tailored to your data for
-  reviewing LLM traces and collecting structured feedback. Use when you need to
-  build an annotation tool, review traces, or collect human labels.
+description: Build a browser interface for reviewing AI traces and collecting human annotations or labels.
 ---
 
-# Build a Custom Annotation Interface
+# Build a review interface
 
-## Overview
+## Inspect the review task
 
-Build an HTML page that loads traces from a data source (JSON/CSV file), displays one trace at a time with Pass/Fail buttons, a free-text notes field, and Next/Previous navigation. Save labels to a local file (CSV/SQLite/JSON). Then customize to the domain using the guidelines below.
+Read representative records and identify what the reviewer needs to decide. Collect free-text observations for open review. If the reviewer has a defined criterion, use the labels it calls for and allow uncertain cases to be deferred.
 
 ## Data Display
 
@@ -25,72 +22,36 @@ Format all data in the most human-readable representation for the domain. Emails
 - **Show the full trace.** Include all intermediate steps (tool calls, retrieved context, reasoning), not just the final output. Collapse them by default but keep them accessible.
 - **Sanitize rendered content.** Strip raw HTML from LLM outputs before rendering. Disable images in rendered markdown if they could be tracking pixels.
 
-## Feedback Collection
+## Design checklist
 
-Annotate at the trace level. The reviewer judges the whole trace, not individual spans.
+- [ ] The layout, controls, and terminology stay consistent across records.
+- [ ] Record navigation works with buttons and keyboard shortcuts. Shortcuts work for other primary actions.
+- [ ] Pass and Fail look distinct when the task uses those labels.
+- [ ] Reviewers can expand collapsed sections to read the full trace.
+- [ ] Evidence renders in its natural format and stays readable in a narrow window.
+- [ ] Notes and labels attach to the record by default. Feedback saves automatically and survives reload.
+- [ ] Filters and links to evidence work when present.
 
-- Binary Pass/Fail buttons as the primary action.
-- Free-text notes field for the reviewer to describe what went wrong (or right).
-- Defer button for uncertain cases.
-- Auto-save on every action.
-
-Once you have established failure categories from error analysis, you can later add predefined failure mode tags as clickable checkboxes, dropdowns or picklists so reviewers can select from known categories in addition to writing notes. But don't add these in the initial build.
-
-## Navigation and Status
-
-- Next/Previous buttons and keyboard arrow keys.
-- Trace counter showing position and progress ("12 of 87 remaining").
-- Jump to specific trace by ID.
-- Counts of labeled vs unlabeled traces.
-
-## Keyboard Shortcuts
-
-```
-Arrow keys = Navigate traces
-1 = Pass              2 = Fail
-D = Defer             U = Undo last action
-Cmd+S = Save          Cmd+Enter = Save and next
-```
-
-## Selecting Traces to Load
-
-Build the app to accept traces from any source (JSON/CSV file). Keep sampling logic outside the app in a separate script. Start with random sampling.
-
-## Additional Features
-
-**Reference panel:** Toggle-able panel showing ground truth, expected answers, or rubric definitions alongside the trace.
-
-**Filtering:** Filter traces by metadata dimensions relevant to the product (channel, user type, pipeline version).
-
-**Clustering:** Group traces by metadata or semantic similarity. Show representative traces per cluster with drill-down.
-
-## Design Checklist
-
-- [ ] Same layout, controls, and terminology on every trace
-- [ ] Pass and Fail buttons are visually distinct (color, size)
-- [ ] Keyboard shortcuts work for all primary actions
-- [ ] Full trace accessible even when sections are collapsed
-- [ ] Labels persist automatically without explicit save
-- [ ] Trace-level annotation (not span-level) as the default
-- [ ] All data rendered in its native format (markdown as HTML, code with highlighting, JSON pretty-printed, tables as HTML tables, URLs as clickable links)
+For more design guidance, study the [Tau teaching app](https://github.com/ai-evals-course/tau-error-analysis). Open it locally or inspect the [trace reader](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/index.html) and [its styles](https://github.com/ai-evals-course/tau-error-analysis/blob/main/app/analysis/style.css). Adapt the design to the reviewer's data and task. Ignore Tau's benchmark grades and instructor material.
 
 ## Testing
 
-After building the interface, verify it with Playwright.
+Check representative records in a browser using a separate test workspace. Use the project's test tools when helpful.
 
-**Visual review:** Take screenshots of the interface with representative trace data loaded. Review each screenshot for:
-- Layout and spacing: is the visual hierarchy clear? Can you immediately see what matters?
-- Readability: is all data rendered in its native format? Are there any raw JSON blobs, unrendered markdown, or unstyled content?
-- Aesthetics: does the interface look professional and clean? Would a domain expert use this?
-- Responsiveness: does the layout hold at different window sizes?
+### Visual review
 
-**Functional test:** Write a Playwright script that performs a full annotation workflow:
-1. Load the app and verify traces are displayed
-2. Click Pass on a trace, verify the label is saved
-3. Click Fail on a trace, add a note, verify both are saved
-4. Click Defer, verify it is recorded
-5. Navigate forward and backward with buttons and keyboard shortcuts
-6. Verify the trace counter updates correctly
-7. Verify auto-save by reloading the page and checking labels persist
-8. Expand collapsed sections (system prompts, tool calls) and verify content is accessible
-9. Test that all keyboard shortcuts trigger the correct actions
+Open an ordinary record and a long or busy one at wide and narrow widths. Use screenshots when they help compare layouts.
+
+- Check that the main evidence is easy to find and that navigation and feedback controls stay in reach.
+- Check that text, tables, and code are readable where they appear. Look for raw data where the reviewer needs formatted content.
+- Expand a long tool result or another collapsed detail and check that the full content is readable.
+
+### Functional test
+
+1. Load records and open one. Check that the evidence shown belongs to the selected record.
+2. Go to the next record and back using the buttons and shortcuts. Verify that the selected record and position update.
+3. Try the feedback the task uses, such as saving a note or applying a label. If there is a note editor, check that typing does not trigger navigation or review shortcuts. Reload and verify that feedback stayed on the right record.
+4. If the app tracks review status, finish or defer a record and check that the counts match the action.
+5. Where available, try filters and evidence links. Check that clearing a filter restores the list and that an evidence link opens the right place.
+6. If the app offers suggestions, accept one and dismiss another. Verify that only the accepted suggestion was added to saved notes. For bulk actions, check that only the intended suggestions change.
+7. If the app summarizes categories, check that each count matches its stated unit. Follow a category to its notes and back to the source evidence.
