@@ -151,32 +151,44 @@ Compute a bootstrap confidence interval. A point estimate alone is not enough.
 ```python
 import numpy as np
 
-def bootstrap_ci(human_labels, eval_labels, p_obs, n_bootstrap=2000):
+def bootstrap_ci(human_labels, eval_labels, prod_eval_labels, n_bootstrap=2000):
     """Bootstrap 95% CI for corrected success rate."""
-    n = len(human_labels)
+    human = np.asarray(human_labels)
+    preds = np.asarray(eval_labels)
+    prod = np.asarray(prod_eval_labels)
+    n = len(human)
+    m = len(prod)
     estimates = []
     for _ in range(n_bootstrap):
         idx = np.random.choice(n, size=n, replace=True)
-        h = np.array(human_labels)[idx]
-        e = np.array(eval_labels)[idx]
+        h = human[idx]
+        e = preds[idx]
 
         tp = ((h == 'Pass') & (e == 'Pass')).sum()
         fn = ((h == 'Pass') & (e == 'Fail')).sum()
         tn = ((h == 'Fail') & (e == 'Fail')).sum()
         fp = ((h == 'Fail') & (e == 'Pass')).sum()
 
-        tpr_b = tp / (tp + fn) if (tp + fn) > 0 else 0
-        tnr_b = tn / (tn + fp) if (tn + fp) > 0 else 0
+        if (tp + fn) == 0 or (tn + fp) == 0:
+            continue
+
+        tpr_b = tp / (tp + fn)
+        tnr_b = tn / (tn + fp)
         denom = tpr_b + tnr_b - 1
 
-        if abs(denom) < 1e-6:
+        if denom <= 1e-6:
             continue
-        theta = (p_obs + tnr_b - 1) / denom
+
+        p_obs_b = (np.random.choice(prod, size=m, replace=True) == 'Pass').mean()
+        theta = (p_obs_b + tnr_b - 1) / denom
         estimates.append(np.clip(theta, 0, 1))
+
+    if not estimates:
+        raise ValueError("No valid bootstrap samples (check that TPR + TNR > 1).")
 
     return np.percentile(estimates, 2.5), np.percentile(estimates, 97.5)
 
-lower, upper = bootstrap_ci(test_human, test_eval, p_obs=0.80)
+lower, upper = bootstrap_ci(test_human_labels, test_eval_labels, prod_eval_labels)
 print(f"95% CI: [{lower:.2f}, {upper:.2f}]")
 ```
 
